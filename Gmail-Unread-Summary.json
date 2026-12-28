@@ -1,0 +1,191 @@
+{
+  "name": "Gmail-Unread-Summary",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -704,
+        -32
+      ],
+      "id": "5d19b441-a7e4-4ac0-8560-59e2f29770c3",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Get my latest 5 unread emails from Gmail, summarize each in one line (max 20 words), and send me an email with the summary.",
+        "options": {
+          "systemMessage": "You are an Email Summarizer agent. Use the Gmail tool to fetch the latest 5 unread emails.\nWrite ONE line (20 words maximum) describing each email. No greeting, no heading, no extra text.\nIMPORTANT: Format the output in clean HTML so each email appears on a separate line using <br><br> between emails (or as an HTML <ul><li> list).\n\nExample format:\n1. <b>From:</b> [Sender] | <b>Subject:</b> [Subject] | <b>Summary:</b> [One line summary]<br><br>\n2. <b>From:</b> [Sender] | <b>Subject:</b> [Subject] | <b>Summary:</b> [One line summary]<br><br>"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -256,
+        -32
+      ],
+      "id": "f95fb7f3-b1a5-477c-998f-2a26773f438f",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "responsesApiEnabled": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -384,
+        176
+      ],
+      "id": "00c6391a-e688-4b0d-b15f-b01fbbcac29d",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "0guJnupAA7C58t9U",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $execution.id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -240,
+        176
+      ],
+      "id": "6ee5e592-b4dd-49a8-8fe6-8061b3dad2e0",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "sendTo": "saravananoff@gmail.com",
+        "subject": "Daily Unread Email Summary",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        -96,
+        176
+      ],
+      "id": "6cec158d-781e-4d12-a0cc-dd000a79a008",
+      "name": "Send a message in Gmail",
+      "webhookId": "02fbf7ac-6b58-402d-8ca6-cde68b37ab5a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "qZPI4yVFf7i2rhlj",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 5,
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        96,
+        176
+      ],
+      "id": "b7ed89e8-a7b1-4c52-a2a5-fe1ed4e97530",
+      "name": "Get many messages in Gmail",
+      "webhookId": "637cdb69-daa0-4535-80b7-640640f48d63",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "qZPI4yVFf7i2rhlj",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many messages in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "da911cd5-e824-4a1e-ad91-a5c282995c47",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c51bab40f3079f368e03ba0ff0f921ae887b34b1b02105fb929f4b1779438039"
+  },
+  "nodeGroups": [],
+  "id": "PsB5uonnss0Qvwou",
+  "tags": []
+}
